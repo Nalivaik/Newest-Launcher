@@ -11,7 +11,7 @@ const messages = {
     namePlaceholder: 'Мой Minecraft', manual: 'Версию можно ввести вручную. Доступность загрузчика для неё проверяется отдельно при установке.',
     loading: 'Получаем подсказки версий…', loaded: 'Версии загружены. Начните ввод, чтобы сузить список.',
     offline: 'Список версий недоступен. Введите нужную версию вручную.',
-    launch: 'Параметры запуска', launchNote: 'Для Vanilla эти параметры используются реальным desktop-установщиком и Java-процессом. Поддержка загрузчиков добавляется отдельным этапом.',
+    launch: 'Параметры запуска', launchNote: 'Применяются при каждом запуске этой установки.',
     java: 'Путь к Java (необязательно)', javaPlaceholder: 'Полный путь к java / javaw', ram: 'Оперативная память, МБ',
     width: 'Ширина окна', height: 'Высота окна', fullscreen: 'Полноэкранный режим', jvm: 'Аргументы JVM — по одному аргументу на строку',
     cancel: 'Отмена', save: 'Сохранить', createAction: 'Создать установку', saving: 'Сохраняем…', saved: 'Настройки установки сохранены.', created: 'Установка создана.',
@@ -23,7 +23,7 @@ const messages = {
     namePlaceholder: 'My Minecraft', manual: 'You can enter a version manually. Loader support is checked separately during installation.',
     loading: 'Loading version suggestions…', loaded: 'Versions loaded. Start typing to narrow the list.',
     offline: 'Version suggestions are unavailable. Enter a version manually.',
-    launch: 'Launch preferences', launchNote: 'For Vanilla, these values are used by the real desktop installer and Java process. Loader support is added in a separate milestone.',
+    launch: 'Launch preferences', launchNote: 'Applied every time this instance launches.',
     java: 'Java executable path (optional)', javaPlaceholder: 'Full path to java / javaw', ram: 'Memory, MB',
     width: 'Window width', height: 'Window height', fullscreen: 'Fullscreen', jvm: 'JVM arguments — one argument per line',
     cancel: 'Cancel', save: 'Save', createAction: 'Create instance', saving: 'Saving…', saved: 'Instance settings saved.', created: 'Instance created.',
@@ -35,7 +35,7 @@ const messages = {
     namePlaceholder: 'Мій Minecraft', manual: 'Версію можна ввести вручну. Підтримка завантажувача перевіряється окремо під час встановлення.',
     loading: 'Отримуємо підказки версій…', loaded: 'Версії завантажено. Почніть вводити, щоб звузити список.',
     offline: 'Список версій недоступний. Введіть потрібну версію вручну.',
-    launch: 'Параметри запуску', launchNote: 'Для Vanilla ці параметри використовує реальний desktop-встановлювач і Java-процес. Підтримку завантажувачів буде додано окремим етапом.',
+    launch: 'Параметри запуску', launchNote: 'Застосовуються під час кожного запуску цієї збірки.',
     java: 'Шлях до Java (необов’язково)', javaPlaceholder: 'Повний шлях до java / javaw', ram: 'Оперативна пам’ять, МБ',
     width: 'Ширина вікна', height: 'Висота вікна', fullscreen: 'Повноекранний режим', jvm: 'Аргументи JVM — по одному аргументу на рядок',
     cancel: 'Скасувати', save: 'Зберегти', createAction: 'Створити збірку', saving: 'Зберігаємо…', saved: 'Налаштування збірки збережено.', created: 'Збірку створено.',
@@ -108,7 +108,7 @@ export async function instanceForm(instance?: Instance): Promise<void> {
   form.append(grid, el('p', 'field-hint', copy.manual));
 
   const preferences = el('details', 'launch-preferences');
-  preferences.append(el('summary', '', copy.launch), el('p', 'notice', copy.launchNote));
+  preferences.append(el('summary', '', copy.launch), el('p', 'field-hint', copy.launchNote));
   const launchGrid = el('div', 'form-grid');
   const java = el('input');
   java.value = instance?.javaPath ?? '';

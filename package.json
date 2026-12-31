@@ -16,6 +16,8 @@
     "desktop:build": "tauri build"
   },
   "dependencies": {
+    "@fontsource-variable/golos-text": "^6.0.1",
+    "@fontsource-variable/rubik": "^6.0.1",
     "@tauri-apps/api": "^2.0.0"
   },
   "devDependencies": {

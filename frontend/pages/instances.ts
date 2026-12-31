@@ -4,6 +4,9 @@ import { bridge } from '../services/bridge';
 import { instanceForm } from '../components/instance-form';
 import { installMinecraft, launchMinecraft } from '../components/minecraft-actions';
 import { button, confirmDialog, el, field, notify, reportError, showDialog } from '../components/ui';
+import { icon } from '../components/icons';
+import { loaderNames } from '../components/loaders';
+import { blockIcon } from '../components/pixel-art';
 import { t } from '../i18n';
 
 const messages = {
@@ -63,7 +66,6 @@ const messages = {
   },
 };
 type Copy = typeof messages.ru;
-const loaderNames = { vanilla: 'Vanilla', fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt' };
 
 function desktopAction(label: string, action: () => void | Promise<void>, className = 'soft-button'): HTMLButtonElement {
   const control = button(label, action, className);
@@ -129,15 +131,14 @@ function instanceCard(instance: Instance, copy: Copy, language: Language): HTMLE
   const active = store.get().activeInstanceId === instance.id;
   const card = el('article', `install-card instance-card${active ? ' is-active' : ''}`);
   const top = el('div', 'install-top');
-  const badge = el('span', `loader ${instance.loader}`, loaderNames[instance.loader].slice(0, 1));
-  badge.setAttribute('aria-hidden', 'true');
   const title = el('div', 'instance-title');
   title.append(el('h3', '', instance.name), el('small', '', `${loaderNames[instance.loader]} ${instance.minecraftVersion}${instance.loaderVersion ? ` · ${instance.loaderVersion}` : ''}`));
-  top.append(badge, title);
-  if (active) top.append(el('span', 'tag active-tag', copy.active));
   const installationState = instance.installationState === 'installed' ? t('installed')
     : instance.installationState === 'corrupted' ? t('corrupted') : copy.notInstalled;
-  card.append(top, el('p', 'installation-status', installationState));
+  title.append(el('span', `state ${instance.installationState}`, installationState));
+  top.append(blockIcon(instance.loader, instance.id), title);
+  if (active) top.append(el('span', 'tag', copy.active));
+  card.append(top);
   const metadata = el('dl', 'instance-meta');
   const pairs = [
     [copy.ram, `${Math.round(instance.ramMb / 1024 * 10) / 10} GiB`],
@@ -145,21 +146,35 @@ function instanceCard(instance: Instance, copy: Copy, language: Language): HTMLE
     [copy.lastPlayed, dateLabel(instance.lastPlayed, language, copy)],
     [copy.playtime, playtime(instance, copy)],
   ];
-  for (const [label, value] of pairs) metadata.append(el('dt', '', label), el('dd', '', value));
+  for (const [label, value] of pairs) {
+    const pair = el('div');
+    pair.append(el('dt', '', label), el('dd', '', value));
+    metadata.append(pair);
+  }
   card.append(metadata);
   const actions = el('div', 'card-actions');
-  const select = desktopAction(active ? copy.active : copy.select, async () => {
+  const select = desktopAction(copy.select, async () => {
     const next = await bridge.selectInstance(instance.id);
     if (next) store.set(next);
     notify(copy.selected);
-  }, active ? 'soft-button selected-button' : 'primary-action');
-  select.disabled = active || !bridge.isDesktop;
+  });
+  select.hidden = active;
   const installOrLaunch = instance.installationState === 'installed'
     ? desktopAction(t('play'), async () => { await launchMinecraft(instance); }, 'primary-action')
     : desktopAction(t('install'), () => installMinecraft(instance), 'primary-action');
-  actions.append(select, installOrLaunch, desktopAction(copy.configure, () => instanceForm(instance)));
+  const configure = desktopAction('', () => instanceForm(instance), 'icon-button');
+  configure.setAttribute('aria-label', copy.configure);
+  if (bridge.isDesktop) configure.title = copy.configure;
+  configure.append(icon('settings'));
+  actions.append(installOrLaunch, select, configure);
   const menu = el('details', 'action-menu');
-  menu.append(el('summary', 'soft-button', copy.actions));
+  const summary = el('summary', 'icon-button');
+  summary.setAttribute('aria-label', copy.actions);
+  summary.title = copy.actions;
+  summary.append(icon('more'));
+  menu.append(summary);
+  menu.addEventListener('focusout', event => { if (!menu.contains(event.relatedTarget as Node | null)) menu.open = false; });
+  menu.addEventListener('keydown', event => { if (event.key === 'Escape') { menu.open = false; summary.focus(); } });
   const menuItems = el('div', 'action-menu-items');
   menuItems.append(
     desktopAction(copy.folder, () => bridge.openFolder('instance', instance.id)),
@@ -199,7 +214,7 @@ export function instancesPage(): HTMLElement {
 
   if (snapshot.instances.length === 0) {
     const empty = el('div', 'panel empty-state');
-    empty.append(el('div', 'cube mini-cube'), el('h2', '', copy.emptyTitle), el('p', '', copy.empty));
+    empty.append(blockIcon('vanilla', 'first-instance'), el('h2', '', copy.emptyTitle), el('p', '', copy.empty));
     empty.append(desktopAction(copy.create, () => instanceForm(), 'primary-action'));
     page.append(empty);
   } else {
@@ -209,7 +224,7 @@ export function instancesPage(): HTMLElement {
     search.placeholder = copy.search;
     search.setAttribute('aria-label', copy.search);
     const searchLabel = el('label', 'search');
-    searchLabel.append(search);
+    searchLabel.append(icon('search'), search);
     toolbar.append(searchLabel);
     const grid = el('div', 'install-grid');
     const noResults = el('p', 'panel empty-state', copy.emptySearch);

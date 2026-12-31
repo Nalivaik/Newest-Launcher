@@ -89,7 +89,8 @@ export function settingsPage(): HTMLElement {
   save.type = 'submit';
   save.disabled = !bridge.isDesktop;
   if (!bridge.isDesktop) save.title = copy.preview;
-  header.append(heading, save);
+  const headerActions = el('div', 'section-actions');
+  header.append(heading, headerActions);
   form.append(header);
   if (!bridge.isDesktop) form.append(el('p', 'notice', copy.preview));
 
@@ -107,9 +108,11 @@ export function settingsPage(): HTMLElement {
   scale.step = '0.05';
   scale.value = String(settings.uiScale);
   const scaleOutput = el('output', 'scale-value', `${Math.round(settings.uiScale * 100)}%`);
+  scale.setAttribute('aria-label', copy.scale);
   scale.addEventListener('input', () => { scaleOutput.value = `${Math.round(scale.valueAsNumber * 100)}%`; });
-  const scaleField = field(copy.scale, scale);
-  scaleField.append(scaleOutput);
+  const scaleControl = el('div', 'scale-control');
+  scaleControl.append(scale, scaleOutput);
+  const scaleField = field(copy.scale, scaleControl);
   appearanceGrid.append(field(copy.language, language), field(copy.theme, theme), field(copy.animations, animations), field(copy.transparency, transparency), scaleField);
   appearance.append(appearanceGrid, el('p', 'field-hint', copy.appearanceNote));
 
@@ -132,7 +135,6 @@ export function settingsPage(): HTMLElement {
   concurrency.value = String(settings.concurrentDownloads);
   downloads.append(el('h2', '', copy.downloads), field(copy.concurrency, concurrency), el('p', 'field-hint', copy.downloadsNote));
   form.append(appearance, preferences, downloads);
-  const footer = el('div', 'dialog-actions');
   const reset = button(copy.reset, () => {
     language.value = settings.language;
     theme.value = settings.theme;
@@ -143,8 +145,7 @@ export function settingsPage(): HTMLElement {
     ram.value = String(settings.defaultRamMb);
     concurrency.value = String(settings.concurrentDownloads);
   }, 'soft-button');
-  footer.append(reset);
-  form.append(footer);
+  headerActions.append(reset, save);
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!bridge.isDesktop || save.disabled || !form.reportValidity()) return;
@@ -180,6 +181,9 @@ export function settingsPage(): HTMLElement {
   const status = el('p', 'field-hint', bridge.isDesktop ? copy.usageLoading : copy.previewStorage);
   status.setAttribute('role', 'status');
   const sizes = el('dl', 'storage-usage');
+  const bar = el('div', 'storage-bar');
+  bar.setAttribute('aria-hidden', 'true');
+  bar.hidden = true;
   const values = new Map<keyof StorageUsage, HTMLElement>();
   const rows: ReadonlyArray<readonly [keyof StorageUsage, string]> = [
     ['instancesBytes', copy.instances], ['cacheBytes', copy.cache], ['trashBytes', copy.trash], ['freeBytes', copy.free],
@@ -187,7 +191,9 @@ export function settingsPage(): HTMLElement {
   for (const [key, label] of rows) {
     const value = el('dd', '', '—');
     values.set(key, value);
-    sizes.append(el('dt', '', label), value);
+    const tile = el('div');
+    tile.append(el('dt', `is-${key}`, label), value);
+    sizes.append(tile);
   }
   const refreshStorage = async (): Promise<void> => {
     status.textContent = copy.usageLoading;
@@ -196,6 +202,13 @@ export function settingsPage(): HTMLElement {
       const usage = await bridge.storageUsage();
       if (!storage.isConnected) return;
       for (const [key, value] of values) value.textContent = bytes(usage[key], settings.language);
+      const total = rows.reduce((sum, [key]) => sum + usage[key], 0);
+      bar.replaceChildren(...rows.filter(([key]) => key !== 'freeBytes' && usage[key] > 0).map(([key]) => {
+        const part = el('span', `is-${key}`);
+        part.style.width = `${usage[key] / total * 100}%`;
+        return part;
+      }));
+      bar.hidden = total === 0;
       status.textContent = '';
     } catch (error: unknown) {
       if (storage.isConnected) status.textContent = copy.usageError;
@@ -216,7 +229,7 @@ export function settingsPage(): HTMLElement {
     if (!bridge.isDesktop) open.title = copy.preview;
     folders.append(open);
   }
-  storage.append(storageHeader, path, sizes, status, folders);
+  storage.append(storageHeader, path, bar, sizes, status, folders);
   page.append(storage);
   if (bridge.isDesktop) void refreshStorage().catch(reportError);
   return page;

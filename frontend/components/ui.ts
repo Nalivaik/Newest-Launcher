@@ -1,4 +1,5 @@
 import { icon } from './icons';
+import { t } from '../i18n';
 
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -19,6 +20,15 @@ export function button(text: string, handler: () => void | Promise<void>, classN
   return node;
 }
 
+/** Square button with an icon; the label is exposed to assistive tech and as a tooltip. */
+export function iconButton(name: string, label: string, handler: () => void | Promise<void>, className = 'icon-button'): HTMLButtonElement {
+  const node = button('', handler, className);
+  node.setAttribute('aria-label', label);
+  node.title = label;
+  node.append(icon(name));
+  return node;
+}
+
 let dismissTimer: ReturnType<typeof setTimeout> | undefined;
 export const notifications: { message: string; error: boolean; time: Date }[] = [];
 export function notify(message: string, error = false): void {
@@ -26,6 +36,8 @@ export function notify(message: string, error = false): void {
   if (!toast) return;
   notifications.unshift({ message, error, time: new Date() });
   notifications.splice(100);
+  // A modal dialog sits in the top layer, so the toast has to live inside it to stay visible.
+  (document.querySelector('dialog[open]') ?? document.body).append(toast);
   toast.textContent = message;
   toast.classList.toggle('error', error);
   toast.classList.add('show');
@@ -43,11 +55,11 @@ export function showDialog(title: string, body: HTMLElement): { close(): void; e
   heading.id = `dialog-${crypto.randomUUID()}`;
   dialog.setAttribute('aria-labelledby', heading.id);
   const close = () => dialog.close();
-  const closeButton = button('', close, 'icon-button dialog-close');
-  closeButton.setAttribute('aria-label', 'Закрыть / Close');
-  closeButton.append(icon('close'));
+  const closeButton = iconButton('close', t('close'), close, 'icon-button dialog-close');
   dialog.append(closeButton, heading, body);
   dialog.addEventListener('close', () => {
+    const toast = dialog.querySelector('#toast');
+    if (toast) document.body.append(toast);
     dialog.remove();
     if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
   }, { once: true });
@@ -64,14 +76,14 @@ export function confirmDialog(title: string, message: string): Promise<boolean> 
     const dialog = showDialog(title, body);
     let answered = false;
     const finish = (answer: boolean) => { answered = true; resolve(answer); dialog.close(); };
-    actions.append(button('Отмена / Cancel', () => finish(false)), button('Подтвердить / Confirm', () => finish(true), 'primary-action'));
+    actions.append(button(t('cancel'), () => finish(false)), button(t('confirm'), () => finish(true), 'primary-action'));
     body.append(actions);
     dialog.element.addEventListener('close', () => { if (!answered) resolve(false); }, { once: true });
   });
 }
 
 export function field(label: string, control: HTMLElement): HTMLLabelElement {
-  const wrapper = el('label', 'form-field');
+  const wrapper = el('label', `form-field${control instanceof HTMLInputElement && control.type === 'checkbox' ? ' is-toggle' : ''}`);
   wrapper.append(el('span', '', label), control);
   return wrapper;
 }

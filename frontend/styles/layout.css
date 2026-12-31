@@ -1,11 +1,108 @@
-.shell { min-height: 100vh; display: flex; background: linear-gradient(90deg, rgba(3,13,21,.78), rgba(3,13,21,.28)), url('/assets/voxel-valley.png') center/cover fixed; }
-.sidebar { position: sticky; top: 0; align-self: flex-start; width: 245px; min-height: 100vh; padding: 22px 15px 18px; border-right: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-bg-deep) 81%, transparent); backdrop-filter: blur(18px); }
-.brand { display: flex; align-items: center; gap: 10px; padding: 0 7px 24px; }
-.brand strong { display: block; letter-spacing: -.04em; font-size: 1rem; }.brand span, .profile-card span { display: block; color: var(--color-text-muted); font-size: .625rem; margin-top: 2px; }
-.menu { display: grid; gap: 3px; }.nav-label { margin: 18px 10px 5px; color: var(--color-text-muted); font-size: .57rem; font-weight: 800; letter-spacing: .13em; }
-.nav-item { display: flex; align-items: center; gap: 11px; min-height: 41px; border: 0; border-radius: 9px; padding: 0 11px; background: transparent; color: var(--color-text-muted); text-align: left; font-weight: 700; transition: background .16s ease, color .16s ease, transform .16s ease; }.nav-item:hover { background: color-mix(in srgb, var(--color-primary) 13%, transparent); color: var(--color-text); }.nav-item.active { background: linear-gradient(105deg, var(--color-primary-strong), var(--color-primary)); color: white; box-shadow: 0 8px 20px color-mix(in srgb, var(--color-primary) 22%, transparent); }
-.sidebar-bottom { position: absolute; right: 15px; bottom: 18px; left: 15px; border-top: 1px solid var(--color-border); padding-top: 13px; }.desktop-status { color: var(--color-text-muted); font-size: .62rem; line-height: 1.45; }
-.app { min-width: 0; flex: 1; }.topbar { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 3vw, 42px); border-bottom: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-bg-deep) 48%, transparent); backdrop-filter: blur(12px); }.crumb strong { display: block; font-size: .875rem; }.crumb small { display: block; margin-top: 1px; }.top-actions, .section-actions, .dialog-actions { display: flex; align-items: center; gap: 8px; }
-.content { width: min(100%, 1450px); margin: 0 auto; padding: clamp(18px, 3vw, 34px); animation: page-in .2s ease both; }.content > section, .content > div { margin-bottom: 16px; }
-@keyframes page-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-@media (max-width: 1040px) { .sidebar { width: 207px; }.sidebar .brand strong { font-size: .88rem; }.content { padding: 18px; } }.app { min-width: 0; }
+.shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); height: 100vh; }
+
+/* Home is the only page that shows the artwork at full strength. */
+.shell[data-route='home'] { background: #0c1016 url('/assets/voxel-valley.png') 72% 40% / cover no-repeat; }
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--color-border);
+  padding: 1.25rem .75rem .75rem;
+  background: var(--color-sidebar);
+}
+:root[data-transparency='true'] .shell[data-route='home'] .sidebar {
+  background: color-mix(in srgb, var(--color-sidebar) 80%, transparent);
+  backdrop-filter: blur(1.25rem);
+}
+
+:root[data-theme='light'][data-transparency='true'] .shell[data-route='home'] .sidebar { background: color-mix(in srgb, var(--color-sidebar) 94%, transparent); }
+
+.brand { display: flex; align-items: center; gap: .625rem; padding: 0 .5rem 1.25rem; font: 600 1rem/1.2 var(--font-display); white-space: nowrap; }
+.brand img { width: 2rem; height: 2rem; border-radius: var(--radius-sm); }
+
+.menu { display: grid; align-content: start; gap: .125rem; flex: 1; min-height: 0; overflow-y: auto; }
+.nav-label { margin: 1rem .75rem .25rem; color: var(--color-text-muted); font-size: .8125rem; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 2.375rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 0 .75rem;
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  text-align: left;
+  transition: background .12s ease, color .12s ease;
+}
+.nav-item:hover { background: var(--color-border); color: var(--color-text); }
+.nav-item:focus-visible { outline-offset: -2px; }
+.nav-item.active { background: var(--color-nav-active); color: var(--color-text); }
+.nav-item.active .icon { color: var(--color-accent); }
+
+.sidebar-bottom { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; margin-top: .75rem; border-top: 1px solid var(--color-border); padding-top: .75rem; }
+.desktop-status { padding: 0 .5rem; color: var(--color-text-muted); font-size: .75rem; line-height: 1.4; }
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: .5rem;
+  background: none;
+  text-align: left;
+}
+.profile-card:hover { background: var(--color-border); }
+.profile-card > div { min-width: 0; }
+.profile-card strong, .profile-card span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-card span { color: var(--color-text-muted); font-size: .75rem; }
+
+.app { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* Other pages keep a faint strip of the same valley behind the heading. */
+.shell:not([data-route='home']) .app::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 15rem;
+  background: url('/assets/voxel-valley.png') 60% 34% / cover no-repeat;
+  opacity: .22;
+  content: '';
+  pointer-events: none;
+  mask-image: linear-gradient(#000, transparent);
+}
+:root[data-transparency='false'] .app::before { display: none; }
+
+.topbar { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .875rem var(--gutter); }
+.top-actions, .section-actions, .dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  width: min(24rem, 50%);
+  min-height: var(--control);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 .5rem 0 .75rem;
+  background: color-mix(in srgb, var(--color-field) 82%, transparent);
+  color: var(--color-text-muted);
+  text-align: left;
+}
+.search-trigger:hover { border-color: var(--color-text-muted); color: var(--color-text); }
+.search-trigger span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+kbd { border: 1px solid var(--color-border-strong); border-radius: .25rem; padding: .0625rem .375rem; font: 500 .75rem/1.4 var(--font-body); }
+
+.content { position: relative; flex: 1; min-height: 0; overflow: hidden auto; padding: .75rem var(--gutter) 2rem; container-type: inline-size; }
+.content > section { max-width: 76rem; margin: 0 auto; }
+.content.entering > section { animation: page-in .18s ease-out; }
+@keyframes page-in { from { opacity: 0; transform: translateY(.375rem); } }
+
+/* Short windows: tighten the menu so every section stays reachable without scrolling. */
+@media (max-height: 760px) {
+  .sidebar { padding-top: .875rem; }
+  .brand { padding-bottom: .625rem; }
+  .nav-label { margin-top: .5rem; margin-bottom: 0; font-size: .75rem; }
+  .nav-item { min-height: 2.125rem; }
+}
+@media (max-width: 1040px) { .shell { grid-template-columns: 13rem minmax(0, 1fr); } .brand { font-size: .9375rem; } :root { --gutter: 1.25rem; } }
