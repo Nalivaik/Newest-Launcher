@@ -596,4 +596,17 @@ mod tests {
         assert_eq!(instance.mods.len(), 1);
         assert_eq!(instance.mods[0].version_number, "0.7.0");
     }
+
+    #[test]
+    fn settings_background_defaults_persists_and_is_validated() {
+        // Settings saved before the field existed must keep loading.
+        let old: Settings = serde_json::from_str(r#"{"language":"ru","theme":"light"}"#).unwrap();
+        assert_eq!(old.background, "aurora");
+        let directory = tempfile::tempdir().unwrap();
+        let core = LauncherCore::open(directory.path().to_path_buf()).unwrap();
+        core.save_settings(Settings { background: "cave".into(), ..Settings::default() }).unwrap();
+        assert!(core.save_settings(Settings { background: "../x".into(), ..Settings::default() }).is_err());
+        drop(core);
+        assert_eq!(LauncherCore::open(directory.path().to_path_buf()).unwrap().snapshot().unwrap().settings.background, "cave");
+    }
 }

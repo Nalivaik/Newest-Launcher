@@ -3,8 +3,9 @@ import { activeInstance, store } from '../state/store';
 import { t } from '../i18n';
 import { bridge } from '../services/bridge';
 import { clearCatalogueCache, gameVersions, searchProjects } from '../services/catalog';
-import { button, el, notify, reportError, skeletons } from '../components/ui';
+import { button, el, iconButton, notify, reportError, skeletons } from '../components/ui';
 import { icon } from '../components/icons';
+import { loaderNames } from '../components/loaders';
 
 const projectTypes: Partial<Record<Route, ProjectType>> = { mods: 'mod', packs: 'resourcepack', shaders: 'shader', modpacks: 'modpack' };
 export function catalogPage(route: Route): { element: HTMLElement; dispose(): void; refresh(): void } {
@@ -13,7 +14,7 @@ export function catalogPage(route: Route): { element: HTMLElement; dispose(): vo
   const page = el('section');
   const head = el('div', 'library-head');
   const title = el('div');
-  title.append(el('p', 'eyebrow', 'MODRINTH'), el('h1', '', t(route)), el('p', '', t('catalogNote')));
+  title.append(el('h1', '', t(route)), el('p', '', t('catalogNote')));
   const refresh = button(t('refresh'), () => { clearCatalogueCache(); void load(); }, 'soft-button');
   head.append(title, refresh);
   const toolbar = el('form', 'library-toolbar catalog-toolbar');
@@ -31,13 +32,15 @@ export function catalogPage(route: Route): { element: HTMLElement; dispose(): vo
   const loader = el('select');
   loader.setAttribute('aria-label', 'Loader');
   loader.add(new Option(t('allLoaders'), ''));
-  for (const value of ['fabric', 'forge', 'neoforge', 'quilt']) loader.add(new Option(value, value));
+  for (const value of ['fabric', 'forge', 'neoforge', 'quilt'] as const) loader.add(new Option(loaderNames[value], value));
   if (instance && instance.loader !== 'vanilla') loader.value = instance.loader;
   loader.hidden = type !== 'mod';
   toolbar.append(searchLabel, version, loader);
   const results = el('div');
   const footer = el('div', 'pagination');
   const count = el('span', 'muted');
+  const installed = new Set([...instance?.mods ?? [], ...instance?.resourcePacks ?? [], ...instance?.shaderPacks ?? []].map(item => item.projectId));
+  const compact = new Intl.NumberFormat(store.get().settings.language, { notation: 'compact', maximumFractionDigits: 1 });
   let offset = 0;
   let generation = 0;
   let disposed = false;
@@ -66,6 +69,10 @@ export function catalogPage(route: Route): { element: HTMLElement; dispose(): vo
         } else cover.append(icon('instances'));
         const body = el('div', 'asset-body');
         const actions = el('div', 'asset-actions');
+        const downloads = el('span', 'download-count');
+        downloads.title = `${t('downloads')}: ${new Intl.NumberFormat(store.get().settings.language).format(hit.downloads)}`;
+        downloads.append(icon('download'), el('span', '', compact.format(hit.downloads)));
+        actions.append(downloads);
         if (type !== 'modpack') {
           const install = button(t('installContent'), () => {
             if (!instance || !bridge.isDesktop) return;
@@ -84,11 +91,12 @@ export function catalogPage(route: Route): { element: HTMLElement; dispose(): vo
           if (!bridge.isDesktop) install.title = t('preview');
           actions.append(install);
         }
-        actions.append(button(t('projectPage'), () => bridge.openExternal(`https://modrinth.com/${type}/${encodeURIComponent(hit.slug)}`)));
-        body.append(el('h3', '', hit.title), el('p', 'asset-description', hit.description),
-          el('p', 'asset-author', hit.author),
-          el('span', 'download-count', `${new Intl.NumberFormat().format(hit.downloads)} downloads`), actions);
-        card.append(cover, body);
+        actions.append(iconButton('external', t('projectPage'), () => bridge.openExternal(`https://modrinth.com/${type}/${encodeURIComponent(hit.slug)}`)));
+        const heading = el('div', 'asset-title');
+        heading.append(el('h3', '', hit.title), el('span', 'asset-author', hit.author));
+        if (installed.has(hit.project_id)) heading.append(el('span', 'tag', t('installedTag')));
+        body.append(heading, el('p', 'asset-description', hit.description));
+        card.append(cover, body, actions);
         grid.append(card);
       }
       results.replaceChildren(result.hits.length ? grid : el('p', 'empty-state', t('emptyCatalog')));

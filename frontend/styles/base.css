@@ -1,21 +1,94 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
-* { box-sizing: border-box; }
-html { min-width: 900px; background: var(--color-bg-deep); font-size: calc(16px * var(--ui-scale)); }
-body { min-width: 900px; min-height: 100vh; margin: 0; color: var(--color-text); background: var(--color-bg-deep); font: 500 .8125rem/1.45 Manrope, system-ui, sans-serif; overflow-x: hidden; }
-button, input, select, textarea { font: inherit; }
-button, select { cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: .5; }
-button, input, select, textarea { color: var(--color-text); }
-input, select, textarea { width: 100%; min-height: 38px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-bg-deep) 78%, transparent); padding: 8px 10px; outline: 0; }
-input:focus, select:focus, textarea:focus, button:focus-visible, summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-textarea { min-height: 85px; resize: vertical; }
-h1, h2, h3, p { margin: 0; }
-h1 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -.055em; }
-h2 { font-size: 1.2rem; line-height: 1.2; letter-spacing: -.035em; }
-h3 { font-size: .875rem; }
-small, .muted { color: var(--color-text-muted); font-size: .6875rem; }
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--color-bg); font-size: calc(16px * var(--ui-scale)); }
+body {
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 .875rem/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -.015em; }
+h2 { font-size: 1.125rem; line-height: 1.3; }
+h3 { font-size: .9375rem; line-height: 1.35; }
+strong { font-weight: 600; }
+small, .muted { color: var(--color-text-muted); font-size: .8125rem; }
+
+button, input, select, textarea { color: inherit; font: inherit; }
+button, select, summary { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+input, select, textarea {
+  width: 100%;
+  min-height: var(--control);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: .4375rem .75rem;
+  background: var(--color-field);
+  color: var(--color-text);
+}
+input::placeholder, textarea::placeholder { color: var(--color-text-muted); opacity: .8; }
+input:disabled, select:disabled, textarea:disabled { opacity: .5; cursor: not-allowed; }
+textarea { min-height: 5.5rem; resize: vertical; font-family: var(--font-mono); font-size: .8125rem; }
+
+select {
+  appearance: none;
+  padding-right: 2.125rem;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: right 1.0625rem center, right .75rem center;
+  background-size: .3125rem .3125rem;
+  background-repeat: no-repeat;
+}
+option { background: var(--color-surface); color: var(--color-text); }
+
+/* Checkboxes read as switches; the square knob echoes the voxel shapes. */
+input[type='checkbox'] {
+  position: relative;
+  flex: none;
+  width: 2.5rem;
+  min-height: 0;
+  height: 1.375rem;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background: var(--color-surface-hover);
+  cursor: pointer;
+  transition: background .15s ease;
+}
+input[type='checkbox']::before {
+  position: absolute;
+  top: .1875rem;
+  left: .1875rem;
+  width: .875rem;
+  height: .875rem;
+  border-radius: .1875rem;
+  background: var(--color-text-muted);
+  content: '';
+  transition: transform .15s ease, background .15s ease;
+}
+input[type='checkbox']:checked { border-color: transparent; background: var(--block-green); }
+input[type='checkbox']:checked::before { background: #fff; transform: translateX(1.125rem); }
+
+input[type='range'] { min-height: 1.5rem; border: 0; padding: 0; appearance: none; background: none; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: .375rem; border-radius: .125rem; background: var(--color-surface-hover); }
+input[type='range']::-webkit-slider-thumb { width: 1.125rem; height: 1.125rem; margin-top: -.375rem; border: 0; border-radius: .25rem; appearance: none; background: var(--block-green-hover); }
+
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+input:not([type='checkbox'], [type='range']):focus, select:focus, textarea:focus { border-color: var(--color-accent); outline: 1px solid var(--color-accent); outline-offset: 0; }
+
 [hidden] { display: none !important; }
-.icon { width: 18px; height: 18px; flex: 0 0 auto; }
-.eyebrow { color: var(--color-primary); font-size: .6rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.icon { width: 1.125rem; height: 1.125rem; flex: none; }
 .error-text { color: var(--color-danger); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+::selection { background: var(--block-green); color: #fff; }
+* { scrollbar-color: var(--color-surface-hover) transparent; scrollbar-width: thin; }
+
+:root[data-animations='false'] *, :root[data-animations='false'] *::before, :root[data-animations='false'] *::after { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

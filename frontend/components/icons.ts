@@ -5,7 +5,7 @@ const paths: Record<string, string> = {
   packs: 'M4 4h16v16H4ZM4 10h16M10 4v16',
   shaders: 'M12 3v2m0 14v2M3 12h2m14 0h2M6 6l1 1m10 10 1 1M6 18l1-1M17 7l1-1M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
   modpacks: 'M3 7h18v14H3ZM2 3h20v4H2Zm7 9h6',
-  settings: 'M9 3h6l1 4 4 1 1 6-4 2-1 4h-6l-2-4-4-1-1-6 4-2ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  settings: 'M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
   logs: 'M4 3h12l4 4v14H4ZM8 9h4m-4 4h8m-8 4h6',
   user: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a8 8 0 0 1 16 0v2',
   search: 'M18 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 6 5 5',
@@ -17,6 +17,11 @@ const paths: Record<string, string> = {
   check: 'm4 12 5 5L20 6',
   bell: 'M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7m6 11h0',
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  more: 'M6 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
+  external: 'M14 4h6v6m0-6-9 9M18 14v6H4V6h6',
+  plus: 'M12 5v14M5 12h14',
+  shield: 'M12 3 4 6v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V6Zm-3.5 9 2.5 2.5 4.5-5',
+  stop: 'M6 6h12v12H6Z',
   refresh: 'M20 10a8 8 0 1 0-1 8m1-15v7h-7',
 };
 export function icon(name: string): SVGSVGElement {

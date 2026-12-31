@@ -32,9 +32,11 @@ export interface InstalledContent {
   sha512: string;
   installedAt: string;
 }
+export type Background = 'aurora' | 'cave' | 'islands';
 export interface Settings {
   language: Language;
   theme: 'dark' | 'light' | 'system';
+  background: Background;
   animations: boolean;
   transparency: boolean;
   uiScale: number;

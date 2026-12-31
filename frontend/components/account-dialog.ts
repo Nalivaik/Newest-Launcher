@@ -1,15 +1,23 @@
 import { bridge } from '../services/bridge';
 import { activeProfile, store } from '../state/store';
 import { button, confirmDialog, el, field, notify, reportError, showDialog } from './ui';
+import { playerHead } from './pixel-art';
 import { t } from '../i18n';
+import type { Profile } from '../types';
+
+export function profileKind(profile?: Profile): string {
+  if (!profile) return t('signInHint');
+  return profile.kind === 'offline' ? t('offlineProfile') : t('accountStatus');
+}
 
 export function accountDialog(): void {
   const body = el('div', 'account-dialog');
   const profile = activeProfile();
   const current = el('section', 'account-current');
-  current.append(el('h3', '', profile ? profile.username : t('noAccount')),
-    el('p', 'profile-kind', profile?.kind === 'offline' ? t('offlineProfile') : t('accountStatus')));
-  if (profile) current.append(el('code', 'profile-uuid', profile.uuid));
+  const identity = el('div');
+  identity.append(el('h3', '', profile ? profile.username : t('noAccount')), el('p', 'profile-kind', profileKind(profile)));
+  if (profile) identity.append(el('code', 'profile-uuid', profile.uuid));
+  current.append(playerHead(profile?.username), identity);
   body.append(current);
 
   const offline = el('section', 'account-section');
@@ -49,7 +57,7 @@ export function accountDialog(): void {
     const list = el('div', 'profile-list');
     for (const item of store.get().profiles) {
       const row = el('article', `profile-row${item.id === profile?.id ? ' active' : ''}`);
-      const text = el('div'); text.append(el('strong', '', item.username), el('small', '', item.kind === 'offline' ? t('offlineProfile') : 'Microsoft'));
+      const text = el('div'); text.append(el('strong', '', item.username), el('small', '', profileKind(item)));
       const actions = el('div', 'section-actions');
       const choose = button(t('selectProfile'), async () => { store.set(await bridge.selectProfile(item.id)); modal.close(); }, 'soft-button');
       choose.disabled = item.id === profile?.id || !bridge.isDesktop;
@@ -63,12 +71,12 @@ export function accountDialog(): void {
         remove.disabled = !bridge.isDesktop;
         actions.append(remove);
       }
-      row.append(text, actions); list.append(row);
+      row.append(playerHead(item.username), text, actions); list.append(row);
     }
     profiles.append(list); body.append(profiles);
   }
 
-  const microsoft = el('section', 'account-section microsoft-pending');
+  const microsoft = el('section', 'account-section');
   microsoft.append(el('h3', '', 'Microsoft'), el('p', 'dialog-note', t('microsoftSetup')));
   const signIn = el('button', 'primary-action', t('microsoftSignIn')); signIn.type = 'button';
   signIn.disabled = !bridge.isDesktop;

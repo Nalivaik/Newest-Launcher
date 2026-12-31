@@ -1,4 +1,7 @@
-import type { Settings, StorageUsage } from '../types';
+import type { Background, Settings, StorageUsage } from '../types';
+import auroraUrl from '../../assets/aurora-lake.jpg';
+import caveUrl from '../../assets/lush-cave.jpg';
+import islandsUrl from '../../assets/sky-islands.jpg';
 import { store } from '../state/store';
 import { bridge } from '../services/bridge';
 import { button, el, field, notify, reportError } from '../components/ui';
@@ -8,6 +11,7 @@ const messages = {
     title: 'Настройки', subtitle: 'Внешний вид, параметры новых установок и локальные данные.',
     save: 'Сохранить изменения', saving: 'Сохраняем…', saved: 'Настройки сохранены.', appearance: 'Внешний вид',
     language: 'Язык', theme: 'Тема', dark: 'Тёмная', light: 'Светлая', system: 'Как в системе',
+    background: 'Фон', aurora: 'Северное сияние', cave: 'Пышная пещера', islands: 'Парящие острова',
     animations: 'Анимации интерфейса', transparency: 'Прозрачные панели', scale: 'Масштаб интерфейса',
     appearanceNote: 'Изменения интерфейса применяются после сохранения.', preferences: 'Новые установки',
     ram: 'Память по умолчанию, МБ', ramNote: 'Используется при создании установки. У существующих установок свои параметры памяти.',
@@ -23,6 +27,7 @@ const messages = {
     title: 'Settings', subtitle: 'Appearance, defaults for new instances and local data.',
     save: 'Save changes', saving: 'Saving…', saved: 'Settings saved.', appearance: 'Appearance',
     language: 'Language', theme: 'Theme', dark: 'Dark', light: 'Light', system: 'Follow system',
+    background: 'Background', aurora: 'Northern lights', cave: 'Lush cave', islands: 'Sky islands',
     animations: 'Interface animations', transparency: 'Transparent panels', scale: 'Interface scale',
     appearanceNote: 'Appearance changes apply after saving.', preferences: 'New instances',
     ram: 'Default memory, MB', ramNote: 'Used when creating an instance. Existing instances keep their own memory settings.',
@@ -38,6 +43,7 @@ const messages = {
     title: 'Налаштування', subtitle: 'Зовнішній вигляд, параметри нових збірок і локальні дані.',
     save: 'Зберегти зміни', saving: 'Зберігаємо…', saved: 'Налаштування збережено.', appearance: 'Зовнішній вигляд',
     language: 'Мова', theme: 'Тема', dark: 'Темна', light: 'Світла', system: 'Як у системі',
+    background: 'Тло', aurora: 'Північне сяйво', cave: 'Пишна печера', islands: 'Ширяючі острови',
     animations: 'Анімації інтерфейсу', transparency: 'Прозорі панелі', scale: 'Масштаб інтерфейсу',
     appearanceNote: 'Зміни інтерфейсу застосовуються після збереження.', preferences: 'Нові збірки',
     ram: 'Пам’ять за замовчуванням, МБ', ramNote: 'Використовується під час створення збірки. Існуючі збірки мають власні параметри пам’яті.',
@@ -60,6 +66,29 @@ function selectControl<T extends string>(options: ReadonlyArray<readonly [T, str
   }
   select.value = value;
   return select;
+}
+
+const backgroundImages: Record<Background, string> = { aurora: auroraUrl, cave: caveUrl, islands: islandsUrl };
+
+function backgroundPicker(legend: string, labels: Record<Background, string>, value: Background) {
+  const element = el('fieldset', 'background-picker');
+  element.append(el('legend', '', legend));
+  const inputs = (Object.keys(backgroundImages) as Background[]).map(key => {
+    const input = el('input');
+    input.type = 'radio';
+    input.name = 'background';
+    input.value = key;
+    const image = el('img');
+    image.src = backgroundImages[key];
+    image.alt = '';
+    const option = el('label', 'background-option');
+    option.append(input, image, el('span', '', labels[key]));
+    element.append(option);
+    return input;
+  });
+  const select = (next: Background) => { for (const input of inputs) input.checked = input.value === next; };
+  select(value);
+  return { element, select, value: () => (inputs.find(input => input.checked)?.value ?? value) as Background };
 }
 
 function checkbox(checked: boolean): HTMLInputElement {
@@ -89,7 +118,8 @@ export function settingsPage(): HTMLElement {
   save.type = 'submit';
   save.disabled = !bridge.isDesktop;
   if (!bridge.isDesktop) save.title = copy.preview;
-  header.append(heading, save);
+  const headerActions = el('div', 'section-actions');
+  header.append(heading, headerActions);
   form.append(header);
   if (!bridge.isDesktop) form.append(el('p', 'notice', copy.preview));
 
@@ -98,6 +128,7 @@ export function settingsPage(): HTMLElement {
   const appearanceGrid = el('div', 'form-grid');
   const language = selectControl<Settings['language']>([['ru', 'Русский'], ['en', 'English'], ['uk', 'Українська']], settings.language);
   const theme = selectControl<Settings['theme']>([['dark', copy.dark], ['light', copy.light], ['system', copy.system]], settings.theme);
+  const background = backgroundPicker(copy.background, copy, settings.background);
   const animations = checkbox(settings.animations);
   const transparency = checkbox(settings.transparency);
   const scale = el('input');
@@ -107,11 +138,13 @@ export function settingsPage(): HTMLElement {
   scale.step = '0.05';
   scale.value = String(settings.uiScale);
   const scaleOutput = el('output', 'scale-value', `${Math.round(settings.uiScale * 100)}%`);
+  scale.setAttribute('aria-label', copy.scale);
   scale.addEventListener('input', () => { scaleOutput.value = `${Math.round(scale.valueAsNumber * 100)}%`; });
-  const scaleField = field(copy.scale, scale);
-  scaleField.append(scaleOutput);
+  const scaleControl = el('div', 'scale-control');
+  scaleControl.append(scale, scaleOutput);
+  const scaleField = field(copy.scale, scaleControl);
   appearanceGrid.append(field(copy.language, language), field(copy.theme, theme), field(copy.animations, animations), field(copy.transparency, transparency), scaleField);
-  appearance.append(appearanceGrid, el('p', 'field-hint', copy.appearanceNote));
+  appearance.append(background.element, appearanceGrid, el('p', 'field-hint', copy.appearanceNote));
 
   const preferences = el('section', 'panel setting-group');
   const ram = el('input');
@@ -132,10 +165,10 @@ export function settingsPage(): HTMLElement {
   concurrency.value = String(settings.concurrentDownloads);
   downloads.append(el('h2', '', copy.downloads), field(copy.concurrency, concurrency), el('p', 'field-hint', copy.downloadsNote));
   form.append(appearance, preferences, downloads);
-  const footer = el('div', 'dialog-actions');
   const reset = button(copy.reset, () => {
     language.value = settings.language;
     theme.value = settings.theme;
+    background.select(settings.background);
     animations.checked = settings.animations;
     transparency.checked = settings.transparency;
     scale.value = String(settings.uiScale);
@@ -143,13 +176,12 @@ export function settingsPage(): HTMLElement {
     ram.value = String(settings.defaultRamMb);
     concurrency.value = String(settings.concurrentDownloads);
   }, 'soft-button');
-  footer.append(reset);
-  form.append(footer);
+  headerActions.append(reset, save);
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!bridge.isDesktop || save.disabled || !form.reportValidity()) return;
     const updated: Settings = {
-      language: language.value as Settings['language'], theme: theme.value as Settings['theme'],
+      language: language.value as Settings['language'], theme: theme.value as Settings['theme'], background: background.value(),
       animations: animations.checked, transparency: transparency.checked,
       uiScale: scale.valueAsNumber, defaultRamMb: ram.valueAsNumber, concurrentDownloads: concurrency.valueAsNumber,
     };
@@ -180,6 +212,9 @@ export function settingsPage(): HTMLElement {
   const status = el('p', 'field-hint', bridge.isDesktop ? copy.usageLoading : copy.previewStorage);
   status.setAttribute('role', 'status');
   const sizes = el('dl', 'storage-usage');
+  const bar = el('div', 'storage-bar');
+  bar.setAttribute('aria-hidden', 'true');
+  bar.hidden = true;
   const values = new Map<keyof StorageUsage, HTMLElement>();
   const rows: ReadonlyArray<readonly [keyof StorageUsage, string]> = [
     ['instancesBytes', copy.instances], ['cacheBytes', copy.cache], ['trashBytes', copy.trash], ['freeBytes', copy.free],
@@ -187,7 +222,9 @@ export function settingsPage(): HTMLElement {
   for (const [key, label] of rows) {
     const value = el('dd', '', '—');
     values.set(key, value);
-    sizes.append(el('dt', '', label), value);
+    const tile = el('div');
+    tile.append(el('dt', `is-${key}`, label), value);
+    sizes.append(tile);
   }
   const refreshStorage = async (): Promise<void> => {
     status.textContent = copy.usageLoading;
@@ -196,6 +233,13 @@ export function settingsPage(): HTMLElement {
       const usage = await bridge.storageUsage();
       if (!storage.isConnected) return;
       for (const [key, value] of values) value.textContent = bytes(usage[key], settings.language);
+      const total = rows.reduce((sum, [key]) => sum + usage[key], 0);
+      bar.replaceChildren(...rows.filter(([key]) => key !== 'freeBytes' && usage[key] > 0).map(([key]) => {
+        const part = el('span', `is-${key}`);
+        part.style.width = `${usage[key] / total * 100}%`;
+        return part;
+      }));
+      bar.hidden = total === 0;
       status.textContent = '';
     } catch (error: unknown) {
       if (storage.isConnected) status.textContent = copy.usageError;
@@ -216,7 +260,7 @@ export function settingsPage(): HTMLElement {
     if (!bridge.isDesktop) open.title = copy.preview;
     folders.append(open);
   }
-  storage.append(storageHeader, path, sizes, status, folders);
+  storage.append(storageHeader, path, bar, sizes, status, folders);
   page.append(storage);
   if (bridge.isDesktop) void refreshStorage().catch(reportError);
   return page;
