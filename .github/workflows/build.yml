@@ -3,6 +3,7 @@ name: Build Newest Launcher
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 jobs:
@@ -151,3 +152,38 @@ jobs:
           name: Newest-Launcher-${{ matrix.platform }}-msi
           path: target/release/bundle/msi/*.msi
           if-no-files-found: ignore
+
+  # A v* tag collects the installers into a draft release; publishing it stays a manual step.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check that the tag matches the app version
+        run: |
+          VERSION=$(jq -r .version src-tauri/tauri.conf.json)
+          if [ "v$VERSION" != "$TAG" ]; then
+            echo "Error: tag $TAG does not match app version $VERSION"
+            exit 1
+          fi
+
+      - name: Download installers
+        uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+
+      - name: Create draft release
+        run: |
+          ls -l installers
+          test "$(find installers -type f | wc -l)" -eq 6
+          gh release create "$TAG" installers/* --draft --verify-tag --title "Newest Launcher $TAG" --generate-notes
