@@ -1,7 +1,7 @@
 .shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); height: 100vh; }
 
 /* Home is the only page that shows the artwork at full strength. */
-.shell[data-route='home'] { background: #0c1016 url('/assets/voxel-valley.png') 72% 40% / cover no-repeat; }
+.shell[data-route='home'] { background: #0c1016 url('/assets/aurora-lake.jpg') 40% 40% / cover no-repeat; }
 
 .sidebar {
   display: flex;
@@ -61,17 +61,18 @@
 .profile-card span { color: var(--color-text-muted); font-size: .75rem; }
 
 .app { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-/* Other pages keep a faint strip of the same valley behind the heading. */
+/* Other pages keep a faint strip of the same sky behind the heading. */
 .shell:not([data-route='home']) .app::before {
   position: absolute;
   inset: 0 0 auto;
   height: 15rem;
-  background: url('/assets/voxel-valley.png') 60% 34% / cover no-repeat;
-  opacity: .22;
+  background: url('/assets/aurora-lake.jpg') 60% 16% / cover no-repeat;
+  opacity: .32;
   content: '';
   pointer-events: none;
   mask-image: linear-gradient(#000, transparent);
 }
+:root[data-theme='light'] .shell .app::before { opacity: .14; }
 :root[data-transparency='false'] .app::before { display: none; }
 
 .topbar { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .875rem var(--gutter); }

@@ -2,11 +2,11 @@ import { store } from './state/store';
 
 const dictionaries: Record<string, Record<string, string>> = {
   ru: {
-    signInHint: 'Войти или создать профиль', verify: 'Проверить файлы', running: 'Minecraft запущен', failed: 'Ошибка запуска', firstLaunch: 'Файлы игры скачаются перед первым запуском.', repairLaunch: 'Файлы повреждены. При запуске лаунчер проверит и восстановит их.', modCount: 'Моды', downloads: 'Загрузок', installedTag: 'Установлено', searchLogs: 'Поиск в журнале', logsFolder: 'Папка журнала', cancel: 'Отмена', confirm: 'Подтвердить', close: 'Закрыть', openLibrary: 'Все установки',
+    signInHint: 'Войти или создать', verify: 'Проверить файлы', running: 'Minecraft запущен', failed: 'Ошибка запуска', firstLaunch: 'Файлы игры скачаются перед первым запуском.', repairLaunch: 'Файлы повреждены. При запуске лаунчер проверит и восстановит их.', modCount: 'Моды', downloads: 'Загрузок', installedTag: 'Установлено', searchLogs: 'Поиск в журнале', logsFolder: 'Папка журнала', cancel: 'Отмена', confirm: 'Подтвердить', close: 'Закрыть', openLibrary: 'Все установки',
     home: 'Главная', instances: 'Установки', mods: 'Моды', packs: 'Ресурспаки', shaders: 'Шейдеры',
     modpacks: 'Сборки', settings: 'Настройки', logs: 'Журнал', library: 'Библиотека', content: 'Контент', launcher: 'Лаунчер',
     heroTitle: 'Твой мир.\nТвои правила.', heroDescription: 'Собери своё пространство для приключений. Каждая установка — отдельный мир настроек, модов и сохранений.',
-    noAccount: 'Аккаунт не подключён', accountStatus: 'Microsoft · online', offlineProfile: 'Локальный профиль',
+    noAccount: 'Нет аккаунта', accountStatus: 'Microsoft · online', offlineProfile: 'Локальный профиль',
     offlineTitle: 'Локальный профиль', offlineInfo: 'Этот профиль работает только локально. Он не подтверждает лицензию, не получает Microsoft-токены и не выдаётся за онлайн-аккаунт.', offlineNickname: 'Никнейм Minecraft', createOffline: 'Создать offline-профиль', offlineCreated: 'Локальный профиль создан.', localProfiles: 'Локальные профили', selectProfile: 'Выбрать', deleteProfile: 'Удалить', deleteOfflineConfirm: 'Локальный профиль будет удалён. Файлы instances и миры не затронуты.',
     noInstance: 'Создайте первую установку', choose: 'Выбрать установку', create: 'Создать установку',
     play: 'Играть', install: 'Установить', installAndPlay: 'Установить и играть', installing: 'Устанавливаем Minecraft…', launching: 'Запускаем Minecraft…', stop: 'Остановить', installed: 'Minecraft установлен', corrupted: 'Требуется повторная проверка',
@@ -26,11 +26,11 @@ const dictionaries: Record<string, Record<string, string>> = {
     startupError: 'Не удалось открыть хранилище', retry: 'Повторить', storage: 'Хранилище',
   },
   en: {
-    signInHint: 'Sign in or create a profile', verify: 'Verify files', running: 'Minecraft is running', failed: 'Launch failed', firstLaunch: 'Game files download before the first launch.', repairLaunch: 'Files are damaged. The launcher verifies and repairs them on launch.', modCount: 'Mods', downloads: 'Downloads', installedTag: 'Installed', searchLogs: 'Search logs', logsFolder: 'Log folder', cancel: 'Cancel', confirm: 'Confirm', close: 'Close', openLibrary: 'All instances',
+    signInHint: 'Sign in or create one', verify: 'Verify files', running: 'Minecraft is running', failed: 'Launch failed', firstLaunch: 'Game files download before the first launch.', repairLaunch: 'Files are damaged. The launcher verifies and repairs them on launch.', modCount: 'Mods', downloads: 'Downloads', installedTag: 'Installed', searchLogs: 'Search logs', logsFolder: 'Log folder', cancel: 'Cancel', confirm: 'Confirm', close: 'Close', openLibrary: 'All instances',
     home: 'Home', instances: 'Instances', mods: 'Mods', packs: 'Resource packs', shaders: 'Shaders',
     modpacks: 'Modpacks', settings: 'Settings', logs: 'Logs', library: 'Library', content: 'Content', launcher: 'Launcher',
     heroTitle: 'Your world.\nYour rules.', heroDescription: 'Make room for your next adventure. Each instance has its own settings, mods and saved worlds.',
-    noAccount: 'No account connected', accountStatus: 'Microsoft · online', offlineProfile: 'Local profile',
+    noAccount: 'No account', accountStatus: 'Microsoft · online', offlineProfile: 'Local profile',
     offlineTitle: 'Local profile', offlineInfo: 'This profile is local only. It does not prove ownership, obtain Microsoft tokens or present itself as an online account.', offlineNickname: 'Minecraft nickname', createOffline: 'Create offline profile', offlineCreated: 'Local profile created.', localProfiles: 'Local profiles', selectProfile: 'Select', deleteProfile: 'Delete', deleteOfflineConfirm: 'The local profile will be deleted. Instance files and worlds are not affected.',
     noInstance: 'Create your first instance', choose: 'Choose instance', create: 'Create instance', play: 'Play',
     install: 'Install', installAndPlay: 'Install and play', installing: 'Installing Minecraft…', launching: 'Launching Minecraft…', stop: 'Stop', installed: 'Minecraft installed', corrupted: 'Verification required', notInstalled: 'Minecraft files are not installed',
@@ -47,11 +47,11 @@ const dictionaries: Record<string, Record<string, string>> = {
     copy: 'Copy', copied: 'Copied', logsEmpty: 'No events yet.', startupError: 'Could not open storage', retry: 'Retry', storage: 'Storage',
   },
   uk: {
-    signInHint: 'Увійти або створити профіль', verify: 'Перевірити файли', running: 'Minecraft запущено', failed: 'Помилка запуску', firstLaunch: 'Файли гри завантажаться перед першим запуском.', repairLaunch: 'Файли пошкоджено. Під час запуску лаунчер перевірить і відновить їх.', modCount: 'Моди', downloads: 'Завантажень', installedTag: 'Встановлено', searchLogs: 'Пошук у журналі', logsFolder: 'Папка журналу', cancel: 'Скасувати', confirm: 'Підтвердити', close: 'Закрити', openLibrary: 'Усі збірки',
+    signInHint: 'Увійти або створити', verify: 'Перевірити файли', running: 'Minecraft запущено', failed: 'Помилка запуску', firstLaunch: 'Файли гри завантажаться перед першим запуском.', repairLaunch: 'Файли пошкоджено. Під час запуску лаунчер перевірить і відновить їх.', modCount: 'Моди', downloads: 'Завантажень', installedTag: 'Встановлено', searchLogs: 'Пошук у журналі', logsFolder: 'Папка журналу', cancel: 'Скасувати', confirm: 'Підтвердити', close: 'Закрити', openLibrary: 'Усі збірки',
     home: 'Головна', instances: 'Встановлення', mods: 'Моди', packs: 'Ресурспаки', shaders: 'Шейдери',
     modpacks: 'Збірки', settings: 'Налаштування', logs: 'Журнал', library: 'Бібліотека', content: 'Контент', launcher: 'Лаунчер',
     heroTitle: 'Твій світ.\nТвої правила.', heroDescription: 'Створи простір для пригод. Кожне встановлення має власні налаштування, моди та збереження.',
-    noAccount: 'Обліковий запис не підключено', accountStatus: 'Microsoft · online', offlineProfile: 'Локальний профіль',
+    noAccount: 'Немає акаунта', accountStatus: 'Microsoft · online', offlineProfile: 'Локальний профіль',
     offlineTitle: 'Локальний профіль', offlineInfo: 'Цей профіль працює лише локально. Він не підтверджує ліцензію, не отримує токени Microsoft і не видається за онлайн-акаунт.', offlineNickname: 'Нікнейм Minecraft', createOffline: 'Створити offline-профіль', offlineCreated: 'Локальний профіль створено.', localProfiles: 'Локальні профілі', selectProfile: 'Обрати', deleteProfile: 'Видалити', deleteOfflineConfirm: 'Локальний профіль буде видалено. Файли збірок і світи не зачіпаються.',
     noInstance: 'Створіть перше встановлення', choose: 'Вибрати встановлення', create: 'Створити встановлення', play: 'Грати',
     install: 'Встановити', installAndPlay: 'Встановити й грати', installing: 'Встановлюємо Minecraft…', launching: 'Запускаємо Minecraft…', stop: 'Зупинити', installed: 'Minecraft встановлено', corrupted: 'Потрібна повторна перевірка', notInstalled: 'Файли Minecraft ще не встановлено',
