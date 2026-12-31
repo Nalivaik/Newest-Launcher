@@ -153,7 +153,7 @@ jobs:
           path: target/release/bundle/msi/*.msi
           if-no-files-found: ignore
 
-  # A v* tag collects the installers into a draft release; publishing it stays a manual step.
+  # A v* tag gets the installers: added to its release if one exists, otherwise to a new draft.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -182,8 +182,12 @@ jobs:
           path: installers
           merge-multiple: true
 
-      - name: Create draft release
+      - name: Attach installers to the release
         run: |
           ls -l installers
           test "$(find installers -type f | wc -l)" -eq 6
-          gh release create "$TAG" installers/* --draft --verify-tag --title "Newest Launcher $TAG" --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" installers/* --clobber
+          else
+            gh release create "$TAG" installers/* --draft --verify-tag --title "Newest Launcher $TAG" --generate-notes
+          fi
