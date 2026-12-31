@@ -157,6 +157,7 @@ impl Instance {
 pub struct Settings {
     pub language: String,
     pub theme: String,
+    pub background: String,
     pub animations: bool,
     pub transparency: bool,
     pub ui_scale: f64,
@@ -165,7 +166,7 @@ pub struct Settings {
 }
 impl Default for Settings {
     fn default() -> Self {
-        Self { language: "ru".into(), theme: "dark".into(), animations: true, transparency: true,
+        Self { language: "ru".into(), theme: "dark".into(), background: "aurora".into(), animations: true, transparency: true,
             ui_scale: 1.0, default_ram_mb: 4096, concurrent_downloads: 4 }
     }
 }
@@ -173,6 +174,7 @@ impl Settings {
     pub(crate) fn validate(&self) -> Result<()> {
         if !["ru", "en", "uk"].contains(&self.language.as_str()) { return Err(CoreError::Invalid("unsupported language")); }
         if !["dark", "light", "system"].contains(&self.theme.as_str()) { return Err(CoreError::Invalid("unsupported theme")); }
+        if !["aurora", "cave", "islands"].contains(&self.background.as_str()) { return Err(CoreError::Invalid("unsupported background")); }
         if !self.ui_scale.is_finite() || !(0.75..=2.0).contains(&self.ui_scale) { return Err(CoreError::Invalid("invalid UI scale")); }
         if !(256..=131072).contains(&self.default_ram_mb) { return Err(CoreError::Invalid("invalid default RAM")); }
         if !(1..=16).contains(&self.concurrent_downloads) { return Err(CoreError::Invalid("invalid download concurrency")); }

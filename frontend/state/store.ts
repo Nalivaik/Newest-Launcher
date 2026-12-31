@@ -2,7 +2,7 @@ import type { Snapshot } from '../types';
 
 export const emptySnapshot = (): Snapshot => ({
   schemaVersion: 2, instances: [], trash: [], activeInstanceId: null, profiles: [], activeProfileId: null, dataDirectory: '',
-  settings: { language: 'ru', theme: 'dark', animations: true, transparency: true,
+  settings: { language: 'ru', theme: 'dark', background: 'aurora', animations: true, transparency: true,
     uiScale: 1, defaultRamMb: 4096, concurrentDownloads: 4 },
 });
 

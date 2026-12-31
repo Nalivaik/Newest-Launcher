@@ -23,6 +23,14 @@
 }
 
 :root {
+  /* Artwork: image, crop on home, crop of the header strip, and scrim strength behind text. */
+  --art: url('/assets/aurora-lake.jpg');
+  --art-position: 40% 40%;
+  --art-strip: 60% 16%;
+  --scrim-left: .4;
+  --scrim-upper: .2;
+  --scrim-lower: .8;
+
   --font-display: 'Rubik', system-ui, sans-serif;
   --font-body: 'Golos Text', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
@@ -38,6 +46,22 @@
   --control: 2.375rem;
   --gutter: 2rem;
   --ui-scale: 1;
+}
+
+:root[data-background='cave'] {
+  --art: url('/assets/lush-cave.jpg');
+  --art-position: 55% 40%;
+  --art-strip: 60% 14%;
+  --scrim-upper: .3;
+}
+/* The mist is bright, so the text needs a heavier scrim. */
+:root[data-background='islands'] {
+  --art: url('/assets/sky-islands.jpg');
+  --art-position: 50% 30%;
+  --art-strip: 60% 24%;
+  --scrim-left: .55;
+  --scrim-upper: .5;
+  --scrim-lower: .88;
 }
 
 :root[data-theme='light'] {

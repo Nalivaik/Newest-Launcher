@@ -1,7 +1,7 @@
 .shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); height: 100vh; }
 
 /* Home is the only page that shows the artwork at full strength. */
-.shell[data-route='home'] { background: #0c1016 url('/assets/aurora-lake.jpg') 40% 40% / cover no-repeat; }
+.shell[data-route='home'] { background: #0c1016 var(--art) var(--art-position) / cover no-repeat; }
 
 .sidebar {
   display: flex;
@@ -66,7 +66,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 15rem;
-  background: url('/assets/aurora-lake.jpg') 60% 16% / cover no-repeat;
+  background: var(--art) var(--art-strip) / cover no-repeat;
   opacity: .32;
   content: '';
   pointer-events: none;

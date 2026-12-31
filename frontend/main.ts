@@ -31,6 +31,7 @@ const systemLight = matchMedia('(prefers-color-scheme: light)');
 function applySettings(snapshot: Snapshot): void {
   const { theme } = snapshot.settings;
   document.documentElement.dataset.theme = theme === 'system' ? (systemLight.matches ? 'light' : 'dark') : theme;
+  document.documentElement.dataset.background = snapshot.settings.background;
   document.documentElement.dataset.animations = String(snapshot.settings.animations);
   document.documentElement.dataset.transparency = String(snapshot.settings.transparency);
   document.documentElement.style.setProperty('--ui-scale', String(snapshot.settings.uiScale));
